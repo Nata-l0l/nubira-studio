@@ -386,6 +386,30 @@ footer{padding:30px 0 45px;color:var(--muted);font-size:.85rem;display:flex;just
 }
 :where(a,button,summary):focus-visible{outline:3px solid #789c58;outline-offset:3px}
 
+
+/* Contact dialog */
+.contact-trigger{font:inherit}
+.contact-dialog{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(20,27,23,.48);backdrop-filter:blur(5px)}
+.contact-dialog.show{display:flex}
+.contact-panel{position:relative;width:min(100%,430px);background:#fff;border:1px solid #e5e9e2;border-radius:24px;padding:30px;box-shadow:0 24px 80px #101a1430;animation:contactIn .2s ease-out}
+@keyframes contactIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.contact-panel h2{font-size:1.65rem;line-height:1.12;letter-spacing:-.045em;margin:0 38px 9px 0}
+.contact-panel>p{color:var(--muted);margin:0 0 22px;font-size:.96rem}
+.contact-close{position:absolute;right:18px;top:17px;width:40px;height:40px;border:0;border-radius:50%;background:#f1f4ef;color:var(--dark);font-size:25px;line-height:1;cursor:pointer}
+.contact-options{display:grid;gap:10px}
+.contact-option{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid #e5e9e2;border-radius:15px;color:var(--dark);text-decoration:none;transition:background .18s,border-color .18s,transform .18s}
+.contact-option:hover{background:#f7f9f5;border-color:#cbd8c3;transform:translateY(-1px)}
+.contact-option-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:13px;flex:0 0 auto;font-size:20px;font-weight:800}
+.contact-option-icon.whatsapp{background:#e5f7eb;color:#168447}
+.contact-option-icon.telegram{background:#e8f2fc;color:#2485c7}
+.contact-option-icon.email{background:#f0ecf8;color:#7654a5}
+.contact-option-copy{display:grid;gap:3px;flex:1}
+.contact-option-copy strong{font-size:.98rem}
+.contact-option-copy small{color:var(--muted);font-size:.82rem}
+.contact-option-arrow{font-size:19px;color:#849087}
+@media(max-width:600px){.contact-dialog{align-items:flex-end;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}.contact-panel{width:100%;padding:26px 20px 22px;border-radius:22px}.contact-panel h2{font-size:1.5rem}}
+@media(prefers-reduced-motion:reduce){.contact-panel{animation:none}.contact-option{transition:none}}
+
 </style>
 </head>
 <body>
@@ -400,7 +424,7 @@ footer{padding:30px 0 45px;color:var(--muted);font-size:.85rem;display:flex;just
 <div><div class="eyebrow"><span class="dot"></span><span data-i="eyebrow">Diseño web para pequeños negocios</span></div>
 <h1 data-i="heroTitle">Tu negocio merece <em>un buen sitio</em> en internet.</h1>
 <p class="lead" data-i="heroText">Creamos páginas web simples, modernas y fáciles de usar para que tus clientes conozcan tus servicios, vean tus productos y te contacten.</p>
-<div class="actions"><a class="btn" href="#contacto" data-i="heroCta">Quiero mi página web ↗</a><a class="btn light" href="#servicios" data-i="heroSecondary">Ver servicios</a></div>
+<div class="actions"><button class="btn" type="button" onclick="openContact()" data-i="heroCta">Quiero mi página web ↗</button><a class="btn light" href="#servicios" data-i="heroSecondary">Ver servicios</a></div>
 <div class="micro" data-i="micro">Diseño adaptable a celulares · Catálogos · Menús digitales</div></div>
 <div class="visual" aria-label="Website preview"><div class="browser"><div class="browserbar"><i></i><i></i><i></i></div><div class="preview">
 <div class="previewtop"><span>NUBIRA / DEMO</span><span class="previewpill" data-i="previewContact">Contacto</span></div>
@@ -438,7 +462,7 @@ footer{padding:30px 0 45px;color:var(--muted);font-size:.85rem;display:flex;just
 
 <section id="contacto"><div class="wrap"><div class="contact">
 <div><div class="kicker" data-i="contactKicker">Contacto</div><h2 data-i="contactTitle">Demos forma a tu idea.</h2><p data-i="contactText">Escribinos para recibir una propuesta para tu página web, catálogo o menú digital.</p></div>
-<div class="contactbox"><strong data-i="contactBoxTitle">¿Empezamos?</strong><p data-i="contactBoxText">Contanos brevemente sobre tu negocio y qué te gustaría crear.</p><small data-i="contactPlaceholder">Los datos de contacto se añadirán antes de publicar la web.</small></div>
+<div class="contactbox"><strong data-i="contactBoxTitle">¿Empezamos?</strong><p data-i="contactBoxText">Contanos brevemente sobre tu negocio y qué te gustaría crear.</p><button class="btn" type="button" onclick="openContact()" data-i="contactButton">Contactanos ↗</button></div>
 </div></div></section>
 </main>
 
@@ -446,9 +470,63 @@ footer{padding:30px 0 45px;color:var(--muted);font-size:.85rem;display:flex;just
  <div class="demo-modal"><div class="demo-head"><strong id="demoTitle">Demo Nubira Studio</strong><button class="demo-close" type="button" aria-label="Close demo" onclick="closeDemo()">×</button></div><div class="demo-content" id="demoContent"></div></div>
 </div>
 
+
+<div class="contact-dialog" id="contactDialog" role="dialog" aria-modal="true" aria-labelledby="contactDialogTitle" aria-describedby="contactDialogText" onclick="if(event.target===this)closeContact()">
+ <div class="contact-panel">
+  <button class="contact-close" type="button" aria-label="Close contact window" onclick="closeContact()">×</button>
+  <h2 id="contactDialogTitle">Let’s talk about your project</h2>
+  <p id="contactDialogText">Choose the way that’s most convenient for you.</p>
+  <div class="contact-options">
+   <a class="contact-option" id="contactWhatsapp" href="https://wa.me/37156155831" target="_blank" rel="noopener noreferrer"><span class="contact-option-icon whatsapp" aria-hidden="true">◉</span><span class="contact-option-copy"><strong>WhatsApp</strong><small id="contactWhatsappHint">Send a quick message</small></span><span class="contact-option-arrow" aria-hidden="true">↗</span></a>
+   <a class="contact-option" href="https://t.me/karpik" target="_blank" rel="noopener noreferrer"><span class="contact-option-icon telegram" aria-hidden="true">➤</span><span class="contact-option-copy"><strong>Telegram</strong><small id="contactTelegramHint">Message me on Telegram</small></span><span class="contact-option-arrow" aria-hidden="true">↗</span></a>
+   <a class="contact-option" href="mailto:carp.malenk@gmail.com?subject=Website%20inquiry"><span class="contact-option-icon email" aria-hidden="true">✉</span><span class="contact-option-copy"><strong>Email</strong><small>carp.malenk@gmail.com</small></span><span class="contact-option-arrow" aria-hidden="true">↗</span></a>
+  </div>
+ </div>
+</div>
+
 <button id="backToTop" type="button" aria-label="Volver arriba" title="Volver arriba">Volver arriba</button>
 <footer class="wrap"><span>© 2026 Nubira Studio</span><span data-i="footerLocation">Buenos Aires · Argentina</span></footer>
 <script>
+
+const contactDialogCopy={
+ es:{title:'Hablemos de tu proyecto',text:'Elegí la forma que te resulte más cómoda.',wa:'Enviar un mensaje rápido',tg:'Escribime por Telegram',button:'Contactanos ↗'},
+ en:{title:'Let’s talk about your project',text:'Choose the way that’s most convenient for you.',wa:'Send a quick message',tg:'Message me on Telegram',button:'Get in touch ↗'},
+ pt:{title:'Vamos conversar sobre seu projeto',text:'Escolha a forma mais conveniente para você.',wa:'Enviar uma mensagem rápida',tg:'Fale comigo pelo Telegram',button:'Fale conosco ↗'},
+ ru:{title:'Давайте обсудим ваш проект',text:'Выберите удобный для вас способ связи.',wa:'Отправить быстрое сообщение',tg:'Написать мне в Telegram',button:'Связаться ↗'}
+};
+let lastContactTrigger=null;
+function openContact(){
+ const dialog=document.getElementById('contactDialog');
+ if(!dialog)return;
+ lastContactTrigger=document.activeElement;
+ const lang=document.documentElement.lang||'es';
+ const t=contactDialogCopy[lang]||contactDialogCopy.es;
+ document.getElementById('contactDialogTitle').textContent=t.title;
+ document.getElementById('contactDialogText').textContent=t.text;
+ document.getElementById('contactWhatsappHint').textContent=t.wa;
+ document.getElementById('contactTelegramHint').textContent=t.tg;
+ const waMessages={
+  es:'Hola, me interesa crear una página web. ¿Podrían contarme más?',
+  en:'Hello, I’m interested in creating a website. Could you tell me more?',
+  pt:'Olá, tenho interesse em criar um site. Poderia me contar mais?',
+  ru:'Здравствуйте! Меня интересует создание сайта. Хотелось бы узнать подробности.'
+ };
+ document.getElementById('contactWhatsapp').href='https://wa.me/37156155831?text='+encodeURIComponent(waMessages[lang]||waMessages.es);
+ dialog.classList.add('show');
+ document.body.style.overflow='hidden';
+ dialog.querySelector('.contact-close').focus();
+}
+function closeContact(){
+ const dialog=document.getElementById('contactDialog');
+ if(!dialog||!dialog.classList.contains('show'))return;
+ dialog.classList.remove('show');
+ document.body.style.overflow='';
+ if(lastContactTrigger&&typeof lastContactTrigger.focus==='function')lastContactTrigger.focus();
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')closeContact();
+});
+
 const copy={
 es:{"navPortfolio":"Portfolio","navPackages":"Paquetes","portfolioKicker":"Ideas en acción","portfolioTitle":"Así podría verse tu negocio online.","portfolioText":"Tres conceptos visuales para mostrar distintos estilos y tipos de páginas. Son proyectos de demostración, no trabajos realizados para clientes.","project1Type":"Sitio para gastronomía","project1Text":"Una página cálida para presentar el local, mostrar el menú, horarios y ubicación.","project2Type":"Catálogo de productos","project2Text":"Un catálogo visual por categorías para explorar prendas y consultar disponibilidad.","project3Type":"Web para servicios y tiendas","project3Text":"Una web amigable para mostrar productos, servicios, preguntas frecuentes y formas de contacto.","conceptLabel":"Concepto de portfolio · Proyecto ficticio","packagesKicker":"Opciones simples","packagesTitle":"Una solución para cada necesidad.","packagesText":"Empezamos por lo esencial y sumamos funciones según lo que tu negocio realmente necesita.","package1Tag":"Para presentarte","package1Title":"Web esencial","package1Text":"Una página clara para explicar quién sos, qué ofrecés y cómo encontrarte.","package1a":"Diseño de una página","package1b":"Secciones informativas y galería","package1c":"Adaptación a celulares","package1Time":"Plazo estimado: 3–5 días","package2Tag":"Para mostrar productos","package2Title":"Catálogo digital","package2Text":"Una vidriera online para que tus clientes exploren productos y hagan consultas.","package2a":"Productos por categorías","package2b":"Fotos, descripciones y precios","package2c":"Botones de consulta","package2d":"Diseño adaptable","package2Time":"Plazo estimado: 5–8 días","package3Tag":"Para gastronomía","package3Title":"Menú online","package3Text":"Una carta digital ordenada, fácil de abrir y consultar desde el celular.","package3a":"Secciones y categorías","package3b":"Platos, descripciones y precios","package3c":"Datos del local","package3Time":"Plazo estimado: 2–4 días","pricingNote":"Los plazos son estimativos y comienzan cuando recibimos todo el contenido. El presupuesto se define según la cantidad de páginas, productos y funciones. Dominio y hosting, si hacen falta, se cotizan por separado.",navServices:"Servicios",navProcess:"Cómo trabajamos",navContact:"Contacto",eyebrow:"Diseño web para pequeños negocios",heroTitle:'Tu negocio merece <em>un buen sitio</em> en internet.',heroText:"Creamos páginas web simples, modernas y fáciles de usar para que tus clientes conozcan tus servicios, vean tus productos y te contacten.",heroCta:"Quiero mi página web ↗",heroSecondary:"Ver servicios",micro:"Diseño adaptable a celulares · Catálogos · Menús digitales",previewContact:"Contacto",previewTitle:"Tu marca,<br>en primer plano.",previewText:"Una presencia digital clara para que tus clientes sepan qué ofrecés.",previewCta:"Hablemos",tile1:"Servicios",tile2:"Productos",tile3:"Nosotros",tile4:"Contacto",servicesKicker:"Qué hacemos",servicesTitle:"Una web clara, pensada para tu negocio.",servicesText:"Elegimos el formato según lo que necesitás: presentar tu marca, mostrar productos o facilitar consultas.",service1Title:"Páginas web",service1Text:"Presentá tu negocio con información, servicios, fotos, ubicación y botones de contacto.",service2Title:"Catálogos digitales",service2Text:"Mostrá tus productos por categorías, con imágenes y descripciones. Recibí consultas fácilmente.",service3Title:"Menús digitales",service3Text:"Una carta cómoda para ver desde el celular, con platos, precios y datos de tu local.",feature1Title:"Adaptable a celulares",feature1Text:"Se ve bien en pantallas pequeñas y grandes.",feature2Title:"Contacto directo",feature2Text:"Acceso sencillo a WhatsApp y redes sociales.",feature3Title:"Diseño a medida",feature3Text:"Colores y estilo acordes a tu marca.",feature4Title:"Proceso simple",feature4Text:"Te acompañamos desde la idea hasta la publicación.",processKicker:"Simple y directo",processTitle:"Así trabajamos.",processText:"Un proceso claro, desde la primera consulta hasta la publicación.",step1Num:"PASO 01",step1Title:"Nos contás tu idea",step1Text:"Vemos qué hace tu negocio, qué necesitás mostrar y qué información ya tenés.",step2Num:"PASO 02",step2Title:"Preparamos tu web",step2Text:"Diseñamos una propuesta y organizamos tus textos, imágenes y secciones.",step3Num:"PASO 03",step3Title:"Revisamos y publicamos",step3Text:"Hacemos los ajustes acordados y dejamos tu página lista para compartir.",bandTitle:"Tu próximo cliente puede estar a un clic.",bandText:"Contanos qué necesitás. Te ayudamos a elegir una opción simple y adecuada para tu negocio.",bandCta:"Hablemos ↗",contactKicker:"Contacto",contactTitle:"Demos forma a tu idea.",contactText:"Escribinos para recibir una propuesta para tu página web, catálogo o menú digital.",contactBoxTitle:"¿Empezamos?",contactBoxText:"Contanos brevemente sobre tu negocio y qué te gustaría crear.",contactPlaceholder:"El botón de contacto se activará cuando agreguemos nuestro WhatsApp o email.",emailCta:"Enviar un email ↗",footerLocation:"Buenos Aires · Argentina"},
 en:{"navPortfolio":"Portfolio","navPackages":"Packages","portfolioKicker":"Ideas in action","portfolioTitle":"Imagine your business online.","portfolioText":"Three visual concepts showing different website styles and formats. These are demo projects, not completed client work.","project1Type":"Website for cafés and restaurants","project1Text":"A warm website to introduce the venue and show its menu, opening hours and location.","project2Type":"Product catalog","project2Text":"A visual catalog organized by category, where visitors can browse items and ask about availability.","project3Type":"Website for shops and services","project3Text":"A friendly website to showcase products, services, FAQs and contact options.","conceptLabel":"Portfolio concept · Fictional project","packagesKicker":"Simple options","packagesTitle":"A solution for every need.","packagesText":"We start with the essentials and add features based on what your business actually needs.","package1Tag":"Introduce your business","package1Title":"Essential website","package1Text":"A clear page explaining who you are, what you offer and how customers can find you.","package1a":"Single-page design","package1b":"Information sections and gallery","package1c":"Mobile-friendly layout","package1Time":"Estimated turnaround: 3–5 days","package2Tag":"Showcase your products","package2Title":"Digital catalog","package2Text":"An online storefront where customers can browse products and send enquiries.","package2a":"Products organized by category","package2b":"Photos, descriptions and prices","package2c":"Enquiry buttons","package2d":"Responsive design","package2Time":"Estimated turnaround: 5–8 days","package3Tag":"For food businesses","package3Title":"Online menu","package3Text":"An organized digital menu that is easy to open and browse on a phone.","package3a":"Sections and categories","package3b":"Dishes, descriptions and prices","package3c":"Venue information","package3Time":"Estimated turnaround: 2–4 days","pricingNote":"Timelines are estimates and start once all content is received. Quotes depend on the number of pages, products and features. Domain and hosting, if needed, are quoted separately.",navServices:"Services",navProcess:"Our process",navContact:"Contact",eyebrow:"Web design for small businesses",heroTitle:'Your business deserves <em>a great website.</em>',heroText:"We build simple, modern and easy-to-use websites that help customers discover your services, browse your products and get in touch.",heroCta:"Get my website ↗",heroSecondary:"Explore services",micro:"Mobile-friendly design · Product catalogs · Digital menus",previewContact:"Contact",previewTitle:"Your brand,<br>in the spotlight.",previewText:"A clear online presence that shows customers what you offer.",previewCta:"Let's talk",tile1:"Services",tile2:"Products",tile3:"About us",tile4:"Contact",servicesKicker:"What we do",servicesTitle:"A clear website, made for your business.",servicesText:"We choose the right format for your goals: introduce your brand, showcase products or make enquiries easier.",service1Title:"Business websites",service1Text:"Present your business with key information, services, photos, location and contact buttons.",service2Title:"Digital catalogs",service2Text:"Show products by category with images and descriptions. Make it easy for customers to enquire.",service3Title:"Digital menus",service3Text:"A mobile-friendly menu with dishes, prices and your venue's details.",feature1Title:"Mobile-friendly",feature1Text:"Looks great on phones, tablets and desktops.",feature2Title:"Direct contact",feature2Text:"Easy access to WhatsApp and social media.",feature3Title:"Made for your brand",feature3Text:"Colors and style that fit your business.",feature4Title:"A simple process",feature4Text:"We guide you from the first idea to launch.",processKicker:"Simple and clear",processTitle:"How we work.",processText:"A straightforward process, from your first message to launch.",step1Num:"STEP 01",step1Title:"Tell us your idea",step1Text:"We learn about your business, what you want to show and the content you already have.",step2Num:"STEP 02",step2Title:"We build your website",step2Text:"We create a design direction and organize your text, images and sections.",step3Num:"STEP 03",step3Title:"Review and launch",step3Text:"We make the agreed changes and get your website ready to share.",bandTitle:"Your next customer could be one click away.",bandText:"Tell us what you need. We'll help you choose a simple solution for your business.",bandCta:"Let's talk ↗",contactKicker:"Contact",contactTitle:"Let's bring your idea to life.",contactText:"Get in touch for a proposal for your website, catalog or digital menu.",contactBoxTitle:"Shall we start?",contactBoxText:"Tell us a little about your business and what you'd like to create.",contactPlaceholder:"We'll activate the contact button once our WhatsApp number or email is added.",emailCta:"Send an email ↗",footerLocation:"Buenos Aires · Argentina"},
