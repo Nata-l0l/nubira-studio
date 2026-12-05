@@ -10,7 +10,26 @@ async function getUser(r,e){const t=session(r);return t?e.DB.prepare("SELECT u.i
 async function owned(e,u,id){return u.role==="admin"?e.DB.prepare("SELECT * FROM sites WHERE id=?").bind(id).first():e.DB.prepare("SELECT * FROM sites WHERE id=? AND owner_id=?").bind(id,u.id).first()}
 async function categoryBelongs(e,siteId,categoryId){if(!categoryId)return true;return !!(await e.DB.prepare("SELECT id FROM categories WHERE id=? AND site_id=?").bind(categoryId,siteId).first())}
 async function handle(r,e){const url=new URL(r.url),p=url.pathname,m=r.method;
-if(m==="POST"&&p==="/api/bootstrap"){if(!e.BOOTSTRAP_SECRET||r.headers.get("X-Bootstrap-Secret")!==e.BOOTSTRAP_SECRET)return json({error:"Unauthorized"},401);if((await e.DB.prepare("SELECT COUNT(*) n FROM users").first()).n)return json({error:"Bootstrap already used"},409);const b=await r.json();if(!b.email||!b.siteName||!b.password||b.password.length<12)return json({error:"Email, business name and password (12+ chars) required"},400);const u=uid(),s=uid(),slug=String(b.slug||"cafe-de-martin").toLowerCase().replace(/[^a-z0-9-]/g,"-");await e.DB.batch([e.DB.prepare("INSERT INTO users(id,email,password_hash,role) VALUES(?,?,?,'admin')").bind(u,b.email.toLowerCase(),await makeHash(b.password)),e.DB.prepare("INSERT INTO sites(id,owner_id,slug,name,description,address,hours) VALUES(?,?,?,?,?,?,?)").bind(s,u,slug,b.siteName,b.description||"",b.address||"Buenos Aires",b.hours||""),...["Café","Té","Pastelería","Desayunos"].map((n,i)=>e.DB.prepare("INSERT INTO categories(id,site_id,name,sort_order) VALUES(?,?,?,?)").bind(uid(),s,n,i))]);return json({ok:true,slug,message:"Admin and demo site created. Remove BOOTSTRAP_SECRET now."},201)}
+if(m==="POST"&&p==="/api/bootstrap"){
+ if(!e.BOOTSTRAP_SECRET||r.headers.get("X-Bootstrap-Secret")!==e.BOOTSTRAP_SECRET)return json({error:"Unauthorized"},401);
+ let stage="checking database";
+ try{
+  const count=await e.DB.prepare("SELECT COUNT(*) n FROM users").first();
+  if(count.n)return json({error:"Bootstrap already used"},409);
+  stage="validating setup details";
+  const b=await r.json();
+  if(!b.email||!b.siteName||!b.password||b.password.length<12)return json({error:"Email, business name and password (12+ chars) required"},400);
+  const u=uid(),s=uid(),slug=String(b.slug||"cafe-de-martin").toLowerCase().replace(/[^a-z0-9-]/g,"-");
+  stage="creating administrator";
+  const passwordHash=await makeHash(b.password);
+  await e.DB.prepare("INSERT INTO users(id,email,password_hash,role) VALUES(?,?,?,'admin')").bind(u,b.email.toLowerCase(),passwordHash).run();
+  stage="creating business site";
+  await e.DB.prepare("INSERT INTO sites(id,owner_id,slug,name,description,address,hours) VALUES(?,?,?,?,?,?,?)").bind(s,u,slug,b.siteName,b.description||"",b.address||"Buenos Aires",b.hours||"").run();
+  stage="creating demo categories";
+  for(const [i,n] of ["Café","Té","Pastelería","Desayunos"].entries())await e.DB.prepare("INSERT INTO categories(id,site_id,name,sort_order) VALUES(?,?,?,?)").bind(uid(),s,n,i).run();
+  return json({ok:true,slug,message:"Admin and demo site created. Remove BOOTSTRAP_SECRET now."},201);
+ }catch(x){console.error("Bootstrap failed at "+stage,x);return json({error:"Setup failed at "+stage+": "+String(x?.message||x).slice(0,180)},500)}
+}
 if(m==="POST"&&p==="/api/login"){const b=await r.json(),u=await e.DB.prepare("SELECT * FROM users WHERE email=?").bind(String(b.email||"").toLowerCase()).first();if(!u||!await checkHash(String(b.password||""),u.password_hash))return json({error:"Email or password incorrect"},401);const t=uid();await e.DB.prepare("INSERT INTO sessions(id,user_id,expires_at) VALUES(?,?,?)").bind(t,u.id,(Date.now()/1000|0)+1209600).run();return json({ok:true,email:u.email},200,{"set-cookie":cookie(t,1209600)})}
 if(m==="POST"&&p==="/api/logout"){const t=session(r);if(t)await e.DB.prepare("DELETE FROM sessions WHERE id=?").bind(t).run();return json({ok:true},200,{"set-cookie":cookie("",0)})}
 if(m==="GET"&&p==="/api/public"){const s=await e.DB.prepare("SELECT * FROM sites WHERE slug=? AND published=1").bind(url.searchParams.get("slug")).first();if(!s)return json({error:"Not found"},404);const [c,i,g]=await Promise.all([e.DB.prepare("SELECT * FROM categories WHERE site_id=? ORDER BY sort_order").bind(s.id).all(),e.DB.prepare("SELECT * FROM menu_items WHERE site_id=? AND available=1 ORDER BY sort_order").bind(s.id).all(),e.DB.prepare("SELECT * FROM media WHERE site_id=? ORDER BY sort_order").bind(s.id).all()]);return json({...s,categories:c.results,items:i.results,media:g.results.map(x=>({...x,url:"/media/"+encodeURIComponent(x.object_key)}))})}
