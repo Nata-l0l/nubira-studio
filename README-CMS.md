@@ -13,13 +13,14 @@ This work is isolated on branch `client-cms-foundation`; the production website 
 - Successful edits publish immediately.
 
 ## Setup still required in Cloudflare
-1. Create D1 database `nubira-cms` and apply `cms/schema.sql`.
-2. Create R2 bucket `nubira-cms-media`.
-3. Replace `REPLACE_WITH_D1_DATABASE_ID` in `wrangler.jsonc`.
-4. Set Worker secret `BOOTSTRAP_SECRET`.
-5. Deploy this branch to a NEW Worker named `nubira-studio-cms`; do not connect it to the existing production Worker.
-6. POST once to `/api/bootstrap` with header `X-Bootstrap-Secret` and JSON body containing email, a unique password of 12+ chars, siteName, slug, description, address and hours.
-7. Remove `BOOTSTRAP_SECRET` after successful setup.
+1. Connect this branch to a NEW Worker named `nubira-studio-cms`; do not connect it to either existing Worker.
+2. Create D1 database `nubira-cms` and apply `cms/schema.sql`.
+3. Create R2 bucket `nubira-cms-media`.
+4. Add a D1 binding named `DB` and point it to `nubira-cms`; add an R2 binding named `MEDIA` and point it to `nubira-cms-media`.
+5. Set Worker secret `BOOTSTRAP_SECRET`.
+6. Deploy the Worker after the bindings are configured.
+7. POST once to `/api/bootstrap` with header `X-Bootstrap-Secret` and JSON body containing email, a unique password of 12+ chars, siteName, slug, description, address and hours.
+8. Remove `BOOTSTRAP_SECRET` after successful setup.
 
 ## Routes
 - Admin panel: `/admin.html`
