@@ -1,7 +1,7 @@
 const json=(x,s=200,h={})=>new Response(JSON.stringify(x),{status:s,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...h}});
 const uid=()=>crypto.randomUUID(), enc=new TextEncoder();
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))), un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function derive(p,s){const k=await crypto.subtle.importKey("raw",enc.encode(p),"PBKDF2",false,["deriveBits"]);return b64(await crypto.subtle.deriveBits({name:"PBKDF2",salt:s,iterations:210000,hash:"SHA-256"},k,256))}
+async function derive(p,s){const k=await crypto.subtle.importKey("raw",enc.encode(p),"PBKDF2",false,["deriveBits"]);return b64(await crypto.subtle.deriveBits({name:"PBKDF2",salt:s,iterations:100000,hash:"SHA-256"},k,256))}
 async function makeHash(p){const s=crypto.getRandomValues(new Uint8Array(16));return "pbkdf2$"+b64(s)+"$"+await derive(p,s)}
 async function checkHash(p,v){try{const [,s,h]=v.split("$");return await derive(p,un64(s))===h}catch{return false}}
 function session(r){const c=r.headers.get("Cookie")||"";return decodeURIComponent(c.split(";").map(x=>x.trim()).find(x=>x.startsWith("cms_session="))?.slice(12)||"")}
