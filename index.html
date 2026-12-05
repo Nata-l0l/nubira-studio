@@ -304,17 +304,20 @@ footer{padding:30px 0 45px;color:var(--muted);font-size:.85rem;display:flex;just
 .previewtiles .tile:nth-child(4){background-image:url('https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=400&q=80')}
 @media(max-width:650px){.real-hero{grid-template-columns:1fr}.real-hero-photo{min-height:240px}.real-nav nav{gap:9px}.real-nav nav a{font-size:9px}.template-shot .cafe-layout,.template-shot .beauty-layout,.template-shot .shop-layout,.template-shot .hotel-layout,.template-shot .travel-layout,.template-shot .services-layout{padding:28px 18px;min-height:190px}}
 
-/* Business-card concepts use the same restrained visual language as the original gallery cards. */
-.shot-photographer{background:#e9e8df;color:#313d32}
-.shot-photographer .simple-card-layout,.shot-barber .simple-card-layout,.shot-repair .simple-card-layout{padding-top:22px}
-.shot-photographer h3,.shot-barber h3,.shot-repair h3{font-family:Georgia,serif;font-weight:500}
-.shot-photographer p,.shot-barber p,.shot-repair p{color:#647363}
-.shot-photographer i{background:#394a3d;color:#fff}
-.shot-barber{background:#dce5d8;color:#344536}
-.shot-barber i{background:#465d49;color:#fff}
-.shot-repair{background:#eee4d5;color:#4d3b2c}
-.shot-repair p{color:#746555}
-.shot-repair i{background:#526047;color:#fff}
+/* New business-card covers follow the same photographic style as the original examples. */
+.shot-photographer,.shot-barber,.shot-repair{background-size:cover!important;background-position:center!important;position:relative;isolation:isolate;color:#fff}
+.shot-photographer{background-image:url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=85')!important}
+.shot-barber{background-image:url('https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=1000&q=85')!important}
+.shot-repair{background-image:url('https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=1000&q=85')!important}
+.shot-photographer:before,.shot-barber:before,.shot-repair:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#101812b8 0%,#10181272 58%,#10181220 100%);z-index:-1}
+.shot-photographer .shot-nav,.shot-barber .shot-nav,.shot-repair .shot-nav{position:relative;color:#fff;text-shadow:0 2px 12px #0009}
+.shot-photographer .shot-nav span,.shot-barber .shot-nav span,.shot-repair .shot-nav span{color:#fff}
+.shot-photographer .simple-card-layout,.shot-barber .simple-card-layout,.shot-repair .simple-card-layout{position:relative;padding:40px 24px 32px;min-height:220px;color:#fff;text-shadow:0 2px 12px #0009}
+.shot-photographer .simple-card-layout small,.shot-barber .simple-card-layout small,.shot-repair .simple-card-layout small{color:#fff;letter-spacing:.15em;font-weight:800}
+.shot-photographer .simple-card-layout h3,.shot-barber .simple-card-layout h3,.shot-repair .simple-card-layout h3{font-family:Georgia,serif;font-weight:500;color:#fff;font-size:clamp(1.5rem,3vw,2.2rem);line-height:1.02;max-width:300px;margin:14px 0 10px}
+.shot-photographer .simple-card-layout p,.shot-barber .simple-card-layout p,.shot-repair .simple-card-layout p{color:#fff;max-width:290px;font-size:.8rem}
+.shot-photographer .simple-card-layout i,.shot-barber .simple-card-layout i,.shot-repair .simple-card-layout i{display:inline-block;margin-top:9px;padding:9px 14px;border-radius:999px;background:#fff;color:#26342c;font-style:normal;font-size:.7rem;font-weight:850;text-shadow:none}
+@media(max-width:650px){.shot-photographer .simple-card-layout,.shot-barber .simple-card-layout,.shot-repair .simple-card-layout{padding:28px 18px;min-height:190px}}
 </style>
 </head>
 <body>
