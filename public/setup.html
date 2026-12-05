@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Первоначальная настройка Nubira CMS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:28px 16px;background:#f4f5f7;color:#20242b;font:16px/1.5 system-ui,sans-serif}.card{max-width:480px;margin:5vh auto;background:#fff;padding:28px;border-radius:16px;box-shadow:0 8px 32px #17203312}h1{font-size:24px;margin:0 0 8px}p{color:#626b78;margin:0 0 22px}label{display:block;font-weight:600;margin:15px 0 6px}input{width:100%;padding:12px;border:1px solid #cbd0d8;border-radius:9px;font:inherit}button{margin-top:22px;width:100%;padding:13px;border:0;border-radius:9px;background:#20242b;color:white;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.6}#result{margin-top:18px;white-space:pre-wrap}small{display:block;color:#68717e;margin-top:6px}
+</style>
+</head>
+<body>
+<main class="card">
+<h1>Первоначальная настройка</h1>
+<p>Создай администратора и демонстрационный сайт Café de Martín. Секрет используется только для этого одноразового запроса.</p>
+<form id="setup">
+<label for="email">Email администратора</label>
+<input id="email" type="email" value="carp.malenk@gmail.com" required autocomplete="email">
+<label for="siteName">Название заведения</label>
+<input id="siteName" value="Café de Martín" required>
+<label for="password">Пароль администратора</label>
+<input id="password" type="password" minlength="12" required autocomplete="new-password">
+<small>Не менее 12 символов. Сохрани его — он понадобится для входа.</small>
+<label for="secret">BOOTSTRAP_SECRET</label>
+<input id="secret" type="password" minlength="32" required autocomplete="off">
+<small>Вставь сюда ту секретную строку, которую сам сохранил в Cloudflare. Не отправляй её никому.</small>
+<button id="submit" type="submit">Создать администратора</button>
+</form>
+<div id="result" role="status"></div>
+</main>
+<script>
+const form=document.getElementById('setup'),result=document.getElementById('result'),button=document.getElementById('submit');
+form.addEventListener('submit',async event=>{
+ event.preventDefault();button.disabled=true;result.textContent='Создаём учётную запись…';
+ const secret=document.getElementById('secret').value;
+ try{
+  const response=await fetch('/api/bootstrap',{method:'POST',headers:{'Content-Type':'application/json','X-Bootstrap-Secret':secret},body:JSON.stringify({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value,siteName:document.getElementById('siteName').value.trim(),slug:'cafe-de-martin',description:'Café de Martín',address:'Buenos Aires'})});
+  const data=await response.json().catch(()=>({error:'Сервер вернул непонятный ответ'}));
+  if(response.ok&&data.ok){form.reset();result.textContent='Готово! Администратор создан. Теперь удали BOOTSTRAP_SECRET из Cloudflare → Settings → Variables and Secrets. Затем войди в панель: /admin.html';}
+  else{result.textContent='Не удалось создать администратора: '+(data.error||('HTTP '+response.status));}
+ }catch(error){result.textContent='Ошибка соединения. Проверь, что Worker опубликован, и попробуй ещё раз.';}
+ finally{button.disabled=false;}
+});
+</script>
+</body>
+</html>
