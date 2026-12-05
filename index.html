@@ -462,7 +462,7 @@ footer{padding:30px 0 45px;color:var(--muted);font-size:.85rem;display:flex;just
 
 <section id="contacto"><div class="wrap"><div class="contact">
 <div><div class="kicker" data-i="contactKicker">Contacto</div><h2 data-i="contactTitle">Demos forma a tu idea.</h2><p data-i="contactText">Escribinos para recibir una propuesta para tu página web, catálogo o menú digital.</p></div>
-<div class="contactbox"><strong data-i="contactBoxTitle">¿Empezamos?</strong><p data-i="contactBoxText">Contanos brevemente sobre tu negocio y qué te gustaría crear.</p><button class="btn" type="button" onclick="openContact()" data-i="contactButton">Contactanos ↗</button></div>
+<div class="contactbox"><strong data-i="contactBoxTitle">¿Empezamos?</strong><p data-i="contactBoxText">Contanos brevemente sobre tu negocio y qué te gustaría crear.</p><button class="btn contact-open-button" type="button" onclick="openContact()" data-i="contactButton">Contactanos ↗</button></div>
 </div></div></section>
 </main>
 
@@ -564,6 +564,7 @@ window.setLang=function setLang(lang){
  const selected=copy[lang]?lang:"es";
  const d=Object.assign({},copy.es,copy[selected]), x=Object.assign({},extraCopy.es,extraCopy[selected]||{});
  document.documentElement.lang=selected;
+ const contactButton=document.querySelector('.contact-open-button');if(contactButton)contactButton.textContent=(contactDialogCopy[selected]||contactDialogCopy.es).button;
  document.querySelectorAll("[data-i]").forEach(el=>{const k=el.dataset.i;if(d[k]!==undefined)el.innerHTML=d[k];});
  document.querySelectorAll("[data-x]").forEach(el=>{const k=el.dataset.x;if(x[k]!==undefined)el.textContent=x[k];});
  document.querySelectorAll("[data-lang]").forEach(b=>{const active=b.dataset.lang===selected;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});
