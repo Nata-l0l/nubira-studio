@@ -1,30 +1,34 @@
 # Nubira Studio CMS prototype
 
-This work is isolated on branch `client-cms-foundation`; the production website is not changed.
+This work is isolated on branch `client-cms-foundation`; the existing production website and Workers are not changed.
 
-## Included
-- Cloudflare Worker API, D1 schema and R2 media binding.
-- PBKDF2-SHA256 password hashes with unique salts.
-- HttpOnly, Secure, SameSite session cookie.
-- Server-side ownership checks for site editing.
-- One-time bootstrap endpoint creates the first admin and demo café.
-- Responsive admin panel: business details, colors, categories, menu items and photo gallery.
-- Public café template reads live data from D1.
-- Successful edits publish immediately.
+## Current architecture
+- Cloudflare Worker + D1 database.
+- Responsive admin panel for business details, theme colors, categories and menu items.
+- Public business page reads published content from D1.
+- Passwords are hashed with PBKDF2-SHA256 and unique salts; sessions use HttpOnly, Secure and SameSite=Lax cookies.
+- Server-side ownership checks scope edits to the user's own site.
+- Changes publish immediately after saving.
 
-## Setup still required in Cloudflare
-1. Connect this branch to a NEW Worker named `nubira-studio-cms`; do not connect it to either existing Worker.
-2. Create D1 database `nubira-cms` and apply `cms/schema.sql`.
-3. Create R2 bucket `nubira-cms-media`.
-4. Add a D1 binding named `DB` and point it to `nubira-cms`; add an R2 binding named `MEDIA` and point it to `nubira-cms-media`.
-5. Set Worker secret `BOOTSTRAP_SECRET`.
-6. Deploy the Worker after the bindings are configured.
-7. POST once to `/api/bootstrap` with header `X-Bootstrap-Secret` and JSON body containing email, a unique password of 12+ chars, siteName, slug, description, address and hours.
-8. Remove `BOOTSTRAP_SECRET` after successful setup.
+## Current limitations
+- Photo upload is deliberately disabled. No R2 bucket or paid storage dependency is required.
+- The public gallery is empty until a free image-storage approach is selected.
+- The prototype provisions the first admin and demo site through a one-time bootstrap endpoint.
+- No password reset, email verification, customer self-registration, multi-user staff roles, backup/restore, sorting interface, rate limiting, custom domains, or production security audit yet.
+- Do not use for paying customers until the deployment, database setup, authorization, and security have been tested.
 
-## Routes
-- Admin panel: `/admin.html`
-- Demo: `/site.html?slug=cafe-de-martin`
+## Cloudflare setup
+1. Deploy this branch to the separate Worker `nubira-studio-cms`.
+2. Create D1 database `nubira-cms-db`, bind it as `DB`, and apply `cms/schema.sql` in the D1 SQL Console.
+3. Add a Worker secret named `BOOTSTRAP_SECRET` (do not share its value in chat).
+4. Send one POST request to `/api/bootstrap` with header `X-Bootstrap-Secret` and JSON body containing `email`, `password` (12+ characters), `siteName`, and optional `slug`, `description`, `address`, `hours`.
+5. After a successful response, remove `BOOTSTRAP_SECRET` from Worker settings and redeploy.
+6. Open `/admin.html` to sign in. The public demo page is `/site.html?slug=cafe-de-martin`.
 
-## Limitations
-This is a foundation prototype, not a client-ready SaaS. It currently provisions only one initial admin and one demo site; a customer/site onboarding screen, password reset and email verification, sorting UI, photo cropping, assigning photos to hero/logo/products, backups, rate limiting, custom domains and staff accounts remain to be built. No production security audit or live browser test has been done. Verify Cloudflare free-tier limits and potential charges before production use.
+## API routes
+- `POST /api/bootstrap` — one-time initial admin and demo site creation.
+- `POST /api/login`, `POST /api/logout`, `GET /api/me` — authentication.
+- `GET /api/site?id=...`, `PATCH /api/site` — business details and theme.
+- `POST /api/categories`, `PATCH|DELETE /api/categories/:id` — categories.
+- `POST /api/items`, `PATCH|DELETE /api/items/:id` — menu entries.
+- `GET /api/public?slug=...` — published public data.
