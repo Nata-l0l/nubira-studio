@@ -15,11 +15,5 @@
       "database_name": "nubira-cms-db",
       "database_id": "965e132d-655e-475b-956b-06f950dd6cc0"
     }
-  ],
-  "r2_buckets": [
-    {
-      "binding": "MEDIA",
-      "bucket_name": "nubira-cms-media"
-    }
   ]
 }
