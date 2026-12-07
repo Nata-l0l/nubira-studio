@@ -2,9 +2,16 @@
 
 This work is isolated on branch `client-cms-foundation`; the existing production website and Workers are not changed.
 
+## Individual client site builder
+- Each site stores its own `design_json` settings in D1; settings are isolated by `site_id` and all reads/writes use the existing ownership check.
+- Four independent starting layouts are available: restaurant, home services, portfolio/studio, and minimal business.
+- Each site can independently edit hero title/subtitle, about text, service/menu heading, font, visible sections, and existing theme colors.
+- The public renderer uses the saved site-specific design; preview uses the same renderer without publishing.
+- Apply `cms/migrations/0002_site_design.sql` once in the Cloudflare D1 SQL Console before deploying this version. This is an additive migration and does not delete or replace existing data.
+
 ## Current architecture
 - Cloudflare Worker + D1 database.
-- Responsive admin panel for business details, theme colors, categories and menu items.
+- Responsive admin panel for business details, per-site design, theme colors, categories and menu items.
 - Public business page reads published content from D1.
 - Passwords are hashed with PBKDF2-SHA256 and unique salts; sessions use HttpOnly, Secure and SameSite=Lax cookies.
 - Server-side ownership checks scope edits to the user's own site.
